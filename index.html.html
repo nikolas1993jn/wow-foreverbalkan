@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forever Balkan – WoW: Forever vijesti</title>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070b14;--p:#0f1626;--g:#c99a3b;--gl:#f0cd75;--t:#e8e6df;--m:#9aa3b5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:1.05rem/1.45 Alegreya,Georgia,serif}
+.w{max-width:76rem;margin:auto;padding:.8rem}
+header{text-align:center;padding:2.5rem 1rem;background:linear-gradient(#07102055,#070b14),url(pozadina.jpg) center 30%/cover}
+h1{margin:0;font-size:clamp(2.4rem,8vw,4.5rem);color:var(--gl);text-shadow:0 3px 10px #000}
+input{font:inherit;color:var(--t);background:#070b14dd;border:1px solid var(--g);border-radius:8px;padding:.5rem 1rem;width:min(30rem,100%);margin-top:1rem}
+nav{display:flex;flex-wrap:wrap;justify-content:center;background:var(--p);border-block:2px solid var(--g)}
+button{font:inherit;color:var(--t);background:none;border:0;cursor:pointer}
+nav button{padding:.7rem 1.1rem;font-weight:700}
+nav button[aria-pressed="true"]{background:#163a7a;color:var(--gl)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:.8rem;align-items:start}
+.box{background:var(--p);border:1px solid var(--g);border-radius:8px;padding:1rem}
+h2{margin:0 0 .6rem;font-size:1.35rem;color:var(--gl)}
+.v{padding:.7rem 0;border-top:1px solid #2a344a}
+.v a{color:var(--t);font-weight:700;text-decoration:none}.v a:hover{color:var(--gl)}
+small{display:block;color:var(--m)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.8rem;margin-top:.8rem}
+.cards button{min-height:8rem;border:1px solid var(--g);border-radius:8px;text-align:left;padding:1rem;font-size:1.6rem;font-weight:800;background:linear-gradient(140deg,var(--c),#0b101c 80%)}
+footer{color:var(--m);text-align:center;padding:1rem}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Forever Balkan</h1><div>WoW: Forever vijesti na našem jeziku</div><input id="s" type="search" placeholder="Pretraži vijesti…" aria-label="Pretraži vijesti"></header>
+<nav id="nav"></nav>
+<main class="w">
+<div class="grid">
+<section class="box"><h2 id="h">Najnovije vijesti</h2><div id="list"><p>Učitavam…</p></div></section>
+<aside class="box"><h2>Predstojeći događaji</h2>
+<div class="v"><b>⚔️ Reset raidova</b><small class="rt"></small></div>
+<div class="v"><b>🛡️ PvP obračun honora</b><small class="rt"></small></div>
+</aside>
+</div>
+<div class="cards" id="cards"></div>
+</main>
+<footer>Naslovi vode na originalne članke. Neslužbeni fan sajt, nije povezan s kompanijom Blizzard.</footer>
+<script>
+let N=[],cat='Sve';
+const $=id=>document.getElementById(id);
+const e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=[['Klase','🔮','#4b2a7a'],['Profesije','⚒️','#8a4a14'],['Dungeoni','🗝️','#17603a'],['Raidovi','🐉','#7a1f1f'],['PvP','⚔️','#1d4a80']];
+function draw(){
+ const t=$('s').value.trim().toLowerCase();
+ const r=N.filter(n=>(cat==='Sve'||n.tema===cat)&&n.naslov.toLowerCase().includes(t));
+ $('h').textContent=cat==='Sve'?'Najnovije vijesti':cat;
+ $('list').innerHTML=r.slice(0,25).map(n=>`<div class="v"><a href="${e(n.link)}" target="_blank" rel="noopener">${e(n.naslov)}</a><small>${e(n.tema)}, ${e(n.izvor)}, ${new Date(n.datum).toLocaleDateString('sr-Latn')}</small></div>`).join('')||'<p>Nema vijesti za ovaj izbor.</p>';
+ [...$('nav').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cat));
+}
+function dugme(roditelj,c,tekst){
+ const b=document.createElement('button');b.dataset.c=c;b.textContent=tekst;
+ b.onclick=()=>{cat=c;draw();$('h').scrollIntoView({behavior:'smooth'})};
+ $(roditelj).append(b);return b;
+}
+dugme('nav','Sve','🏠 Početna');
+T.forEach(([c,i,boja])=>{dugme('nav',c,i+' '+c);dugme('cards',c,i+' '+c).style.setProperty('--c',boja)});
+dugme('nav','Ostalo','📜 Ostalo');
+$('s').oninput=draw;
+fetch('vijesti.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{N=d;draw()}).catch(()=>{$('list').innerHTML='<p>Vijesti nisu učitane. Provjeri workflow na GitHubu.</p>'});
+function reset(){
+ const sad=new Date(),r=new Date(sad);r.setUTCHours(4,0,0,0);
+ r.setUTCDate(r.getUTCDate()+(3-r.getUTCDay()+7)%7);
+ if(r<=sad)r.setUTCDate(r.getUTCDate()+7);
+ const m=Math.ceil((r-sad)/60000);
+ document.querySelectorAll('.rt').forEach(x=>x.textContent=`za ${Math.floor(m/1440)} d ${Math.floor(m/60)%24} h ${m%60} min`);
+}
+reset();setInterval(reset,30000);
+</script>
+</body>
+</html>
