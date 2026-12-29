@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forever Balkan – WoW: Forever vijesti</title>
+<meta name="claude:search" content="Forever Balkan is a WoW: Forever news page in the local Balkan language. Readers browse dated news summaries, filter them by topic and search them. It looks like a quest log with gold quest markers.">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9eee6;--ink:#17251f;--mut:#52625a;--line:#bccabd;--head:#14291f;--headink:#f1f5ec;--gold:#e8b21a;--link:#0f5c46;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a15;--ink:#e4ece2;--mut:#9db0a3;--line:#2b4034;--head:#1a3327;--link:#7fd3b5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a15;--ink:#e4ece2;--mut:#9db0a3;--line:#2b4034;--head:#1a3327;--link:#7fd3b5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.08rem/1.55 Alegreya,Georgia,serif}
+.w{max-width:44rem;margin:auto;padding:0 1.1rem}
+header{background:var(--head);color:var(--headink);padding:2rem 0 1.6rem;border-bottom:5px solid var(--gold)}
+h1{font-size:clamp(2.2rem,9vw,3.6rem);font-weight:800;margin:0;line-height:1}
+header p{margin:.5rem 0 0}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.2rem 0 .7rem}
+button,input{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:3px;padding:.3rem .8rem}
+button{cursor:pointer}
+button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#17251f;font-weight:700}
+input{width:100%}
+article{display:grid;grid-template-columns:2rem 1fr;gap:.6rem;padding:1.3rem 0;border-bottom:1px solid var(--line)}
+.q{color:var(--gold);font-size:2.6rem;font-weight:800;line-height:1;text-align:center}
+h2{margin:0;font-size:1.4rem;line-height:1.2}
+article p{margin:.4rem 0}
+small{color:var(--mut);font-size:.95rem}
+a{color:var(--link)}
+footer{color:var(--mut);padding:1.5rem 0 2rem;font-size:.95rem}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg) url(pozadina.jpg) center/cover no-repeat}
+header{background:linear-gradient(rgba(12,28,22,.15),rgba(12,28,22,.82));color:#fff;padding-top:9rem;text-shadow:0 2px 8px #000}
+main{background:color-mix(in srgb,var(--bg) 90%,transparent);padding-top:.1rem;padding-bottom:.1rem;margin-bottom:2rem}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Forever Balkan</h1><p>WoW: Forever vijesti na našem jeziku</p></div></header>
+<main class="w">
+<nav id="nav"></nav>
+<input id="s" type="search" placeholder="Pretraži vijesti" aria-label="Pretraži vijesti">
+<div id="list"></div>
+<footer>Sažeci zvaničnih hotfix objava, od 14. do 18. decembra 2026. Ovo je neslužbeni fan sajt i nije povezan s kompanijom Blizzard.</footer>
+</main>
+<script>
+const B='https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-';
+const W='https://www.wowhead.com/forever/blue-tracker/news/us/wow-forever-hotfixes-december-';
+const E='-2026-world-of-warcraft-blizzard-news-24315281';
+const N=[
+['Klase','18. 12.','Izmjene za više klasa','Druidov Moonfury talent zamijenjen je talentom Dreamstate, a Paladinov Oath of Light sada traje 60 minuta. Rogue otrovi i Blinding Powder privremeno su bind-on-pickup dok se ne popravi bag.','https://worldofwarcraft.blizzard.com/en-us/news/24315281'],
+['Raidovi','18. 12.','Barrow Deeps: lakši povratak i slabiji bossovi','Ako pogineš u raidu, Fallen Warden kod Winterspring ulaza može ti prebaciti duh do ulaza na Mount Hyjalu. Khalith i Broodweaver Arrax imaju 10% manje healtha.',W+'18'+E],
+['Profesije','17. 12.','Artisan writs sada se više isplate','Daju 300 reputacije (ranije 200) i do 6 golda (ranije 2), ali sada traže level 35.',B+'17-2026'],
+['Questovi','16. 12.','Lakši grupni questovi','Predmet za „Heart of Crystal“ sada pada svim članovima partyja. Rudari mogu pratiti Spectral Iron Ore, koji se i češće pojavljuje.',W+'16'+E],
+['PvP','14. 12.','World buffovi u svim prijestolnicama','Warchief’s Blessing, Might of Stormwind i Rallying Cry of the Dragonslayer sada djeluju u svih šest glavnih gradova.',B+'14-2026'],
+['Profesije','14. 12.','Eliksiri traju duže','Stat eliksiri od 30 minuta sada traju sat vremena, a neki traže i manje materijala.',B+'14-2026']
+];
+let cat='Sve';
+const nav=document.getElementById('nav'),s=document.getElementById('s'),list=document.getElementById('list');
+function draw(){
+ const t=s.value.trim().toLowerCase();
+ const r=N.filter(n=>(cat==='Sve'||n[0]===cat)&&(n[2]+' '+n[3]).toLowerCase().includes(t));
+ list.innerHTML=r.map(n=>`<article><div class="q" aria-hidden="true">!</div><div><h2>${n[2]}</h2><small>${n[1]} u kategoriji ${n[0]}</small><p>${n[3]}</p><a href="${n[4]}" target="_blank" rel="noopener">Otvori izvor</a></div></article>`).join('')||'<p>Nema vijesti za ovu pretragu. Probaj drugu riječ ili izaberi „Sve“.</p>';
+}
+['Sve',...new Set(N.map(n=>n[0]))].forEach(c=>{
+ const b=document.createElement('button');b.textContent=c;b.setAttribute('aria-pressed',c===cat);
+ b.onclick=()=>{cat=c;[...nav.children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+ nav.append(b);
+});
+s.oninput=draw;draw();
+</script>
+</body>
+</html>
